@@ -1,0 +1,100 @@
+﻿@model Event.Core.ViewModels.EventViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <h1>@Model.Title</h1>
+        <hr />
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Description</h5>
+                <p>@Model.Description</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Event Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">Start Date</dt>
+                            <dd class="col-sm-8">@Model.StartDate.ToString("MMM dd, yyyy h:mm tt")</dd>
+
+                            <dt class="col-sm-4">End Date</dt>
+                            <dd class="col-sm-8">@Model.EndDate.ToString("MMM dd, yyyy h:mm tt")</dd>
+
+                            <dt class="col-sm-4">Location</dt>
+                            <dd class="col-sm-8">@Model.Location</dd>
+
+                            <dt class="col-sm-4">Category</dt>
+                            <dd class="col-sm-8">@Model.CategoryName</dd>
+
+                            <dt class="col-sm-4">Tags</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.Tags.Any())
+                                {
+                                    @foreach (var tag in Model.Tags)
+                                    {
+                                        <span class="badge bg-secondary me-1">@tag</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>None</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Ticket Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-6">Price</dt>
+                            <dd class="col-sm-6">@Model.Price.ToString("C")</dd>
+
+                            <dt class="col-sm-6">Available Spots</dt>
+                            <dd class="col-sm-6">@Model.AvailableSpots out of @Model.MaxAttendees</dd>
+                        </dl>
+
+                        @if (Model.AvailableSpots > 0 && Model.StartDate > DateTime.Now)
+                        {
+                            <a asp-controller="Bookings" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary">Book Now</a>
+                        }
+                        else if (Model.StartDate <= DateTime.Now)
+                        {
+                            <div class="alert alert-warning">This event has already started or ended.</div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger">This event is fully booked.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <img src="@Model.ImageUrl" class="img-fluid rounded mb-3" alt="@Model.Title" onerror="this.src='https://via.placeholder.com/400x300?text=Event+Image'" />
+
+        <div class="d-grid gap-2">
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+            }
+        </div>
+    </div>
+</div>

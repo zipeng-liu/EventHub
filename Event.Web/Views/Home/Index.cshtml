@@ -1,0 +1,104 @@
+﻿@model IEnumerable<Event.Core.ViewModels.EventViewModel>
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="container">
+    <!-- Hero Section -->
+    <div class="bg-primary text-white p-5 mb-4 rounded">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4">Find Your Next Event</h1>
+                <p class="lead">Discover exciting events in your area. From workshops to concerts, we've got you covered.</p>
+                <a asp-controller="Events" asp-action="Index" class="btn btn-light btn-lg">Browse Events</a>
+            </div>
+            <div class="col-md-4 d-none d-md-block">
+                <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?w=400&h=300&fit=crop" class="img-fluid rounded" alt="Events" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <h2 class="mb-4">Browse by Category</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-5">
+        @foreach (var category in (IEnumerable<Event.Core.Entities.Category>)ViewBag.Categories)
+        {
+            <div class="col">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">@category.Name</h5>
+                        <a asp-controller="Events" asp-action="Category" asp-route-id="@category.Id" class="stretched-link"></a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Featured Events Section -->
+    <h2 class="mb-4">Featured Events</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No upcoming events found. Check back soon!
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        <img src="@item.ImageUrl" class="card-img-top" alt="@item.Title" onerror="this.src='https://via.placeholder.com/400x300?text=Event+Image'" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">@item.Title</h5>
+                            <p class="card-text text-truncate">@item.Description</p>
+                            <div class="d-flex justify-content-between mb-2">
+                                <small class="text-muted">@item.StartDate.ToString("MMM dd, yyyy")</small>
+                                <small class="text-muted">@item.Price.ToString("C")</small>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">@item.CategoryName</span>
+                                <a asp-controller="Events" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-center mt-4">
+            <a asp-controller="Events" asp-action="Index" class="btn btn-primary">View All Events</a>
+        </div>
+    }
+
+    <!-- How It Works Section -->
+    <div class="bg-light p-4 rounded my-5">
+        <h2 class="text-center mb-4">How It Works</h2>
+        <div class="row text-center">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="p-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex justify-content-center align-items-center mb-3" style="width: 50px; height: 50px;">1</div>
+                    <h4>Browse Events</h4>
+                    <p>Find events that match your interests and schedule.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="p-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex justify-content-center align-items-center mb-3" style="width: 50px; height: 50px;">2</div>
+                    <h4>Book Tickets</h4>
+                    <p>Secure your spot with our simple booking process.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex justify-content-center align-items-center mb-3" style="width: 50px; height: 50px;">3</div>
+                    <h4>Attend & Enjoy</h4>
+                    <p>Get ready for an amazing experience!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+﻿@model IEnumerable<Event.Core.Entities.Category>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Filter Events</h5>
+    </div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="javascript:void(0)"
+               class="btn @(ViewBag.SelectedCategoryId == null ? "btn-primary" : "btn-outline-primary") filter-category"
+               data-category-id="0">All Events</a>
+            @foreach (var category in Model)
+            {
+                <a href="javascript:void(0)"
+                   class="btn @(ViewBag.SelectedCategoryId == category.Id ? "btn-primary" : "btn-outline-primary") filter-category"
+                   data-category-id="@category.Id">@category.Name</a>
+            }
+        </div>
+    </div>
+</div>

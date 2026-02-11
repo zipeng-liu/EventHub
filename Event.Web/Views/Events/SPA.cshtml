@@ -1,0 +1,215 @@
+﻿@{
+    ViewData["Title"] = "Events SPA";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1>Events SPA</h1>
+            <p class="lead">Browse events in a single-page application experience.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Categories</h5>
+                </div>
+                <div class="card-body">
+                    <div id="categoriesList">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Search</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Search events...">
+                    </div>
+                    <button id="searchBtn" class="btn btn-primary w-100">Search</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div id="eventsContainer">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading events...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Simple SPA implementation using vanilla JavaScript
+        class EventsSPA {
+            constructor() {
+                this.events = [];
+                this.categories = [];
+                this.currentCategoryId = null;
+                this.searchTerm = '';
+
+                // DOM elements
+                this.eventsContainer = document.getElementById('eventsContainer');
+                this.categoriesList = document.getElementById('categoriesList');
+                this.searchInput = document.getElementById('searchInput');
+                this.searchBtn = document.getElementById('searchBtn');
+
+                // Bind events
+                this.searchBtn.addEventListener('click', () => this.handleSearch());
+                this.searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.handleSearch();
+                });
+
+                // Initialize app
+                this.init();
+            }
+
+            async init() {
+                await Promise.all([
+                    this.loadCategories(),
+                    this.loadEvents()
+                ]);
+            }
+
+            async loadCategories() {
+                try {
+                    const response = await fetch('/api/categories');
+                    this.categories = await response.json();
+                    this.renderCategories();
+                } catch (error) {
+                    console.error('Error loading categories:', error);
+                    this.categoriesList.innerHTML = '<div class="alert alert-danger">Failed to load categories</div>';
+                }
+            }
+
+            async loadEvents(categoryId = null) {
+                this.currentCategoryId = categoryId;
+
+                try {
+                    this.eventsContainer.innerHTML = `
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading events...</p>
+                        </div>
+                    `;
+
+                    let url = '/api/events';
+                    if (categoryId) url += `?categoryId=${categoryId}`;
+                    if (this.searchTerm) {
+                        url += categoryId ? '&' : '?';
+                        url += `search=${encodeURIComponent(this.searchTerm)}`;
+                    }
+
+                    const response = await fetch(url);
+                    this.events = await response.json();
+                    this.renderEvents();
+                } catch (error) {
+                    console.error('Error loading events:', error);
+                    this.eventsContainer.innerHTML = '<div class="alert alert-danger">Failed to load events</div>';
+                }
+            }
+
+            handleSearch() {
+                this.searchTerm = this.searchInput.value.trim();
+                this.loadEvents(this.currentCategoryId);
+            }
+
+            renderCategories() {
+                let html = `
+                    <div class="list-group">
+                        <a href="#" class="list-group-item list-group-item-action category-link ${!this.currentCategoryId ? 'active' : ''}"
+                           data-category-id="">All Events</a>
+                `;
+
+                this.categories.forEach(category => {
+                    html += `
+                        <a href="#" class="list-group-item list-group-item-action category-link ${this.currentCategoryId === category.id ? 'active' : ''}"
+                           data-category-id="${category.id}">${category.name}</a>
+                    `;
+                });
+
+                html += '</div>';
+                this.categoriesList.innerHTML = html;
+
+                // Add event listeners to category links
+                document.querySelectorAll('.category-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const categoryId = e.target.dataset.categoryId || null;
+                        this.loadEvents(categoryId);
+                    });
+                });
+            }
+
+            renderEvents() {
+                if (this.events.length === 0) {
+                    this.eventsContainer.innerHTML = `
+                        <div class="alert alert-info">
+                            No events found matching your criteria. Please try another search or category.
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">';
+
+                this.events.forEach(event => {
+                    // Format date
+                    const startDate = new Date(event.startDate);
+                    const formattedDate = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                    // Format price
+                    const formattedPrice = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(event.price);
+
+                    html += `
+                        <div class="col">
+                            <div class="card h-100">
+                                <img src="${event.imageUrl}" class="card-img-top event-card-img" alt="${event.title}"
+                                     onerror="this.src='https://via.placeholder.com/400x300?text=Event+Image'">
+                                <div class="card-body">
+                                    <h5 class="card-title">${event.title}</h5>
+                                    <p class="card-text text-truncate">${event.description}</p>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <small class="text-muted">${formattedDate}</small>
+                                        <small class="text-muted">${formattedPrice}</small>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="badge bg-primary">${event.categoryName}</span>
+                                            ${event.availableSpots === 0 ? '<span class="badge bg-danger">Sold Out</span>' : ''}
+                                            ${event.availableSpots > 0 && event.availableSpots < 10 ? `<span class="badge bg-warning text-dark">${event.availableSpots} left</span>` : ''}
+                                        </div>
+                                        <a href="/Events/Details/${event.id}" class="btn btn-sm btn-outline-secondary">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                this.eventsContainer.innerHTML = html;
+            }
+        }
+
+        // Initialize the SPA when document is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            window.eventsSPA = new EventsSPA();
+        });
+    </script>
+}

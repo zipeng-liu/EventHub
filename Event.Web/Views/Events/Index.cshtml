@@ -1,0 +1,66 @@
+﻿@model IEnumerable<Event.Core.ViewModels.EventViewModel>
+@{
+    ViewData["Title"] = "Events";
+}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1>@ViewBag.CategoryName</h1>
+    </div>
+    <div class="col-md-6 text-end">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary">Create New Event</a>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                @await Component.InvokeAsync("Categories", new { selectedCategoryId = ViewBag.SelectedCategoryId })
+            </div>
+        </div>
+
+        <div id="eventListContainer">
+            <partial name="_EventList" model="Model" />
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        @await Component.InvokeAsync("UpcomingEvents")
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Add AJAX loading for category filtering
+            $('.filter-category').click(function() {
+                var categoryId = $(this).data('category-id');
+                loadEvents(categoryId === 0 ? null : categoryId);
+            });
+
+            function loadEvents(categoryId) {
+                $('#eventListContainer').addClass('opacity-50');
+
+                $.ajax({
+                    url: '@Url.Action("GetFilteredEvents")',
+                    type: 'GET',
+                    data: { categoryId: categoryId },
+                    success: function(result) {
+                        $('#eventListContainer').html(result);
+                        history.pushState({}, '', categoryId ? '/Events/Category/' + categoryId : '/Events');
+                    },
+                    error: function() {
+                        alert('Error loading events. Please try again.');
+                    },
+                    complete: function() {
+                        $('#eventListContainer').removeClass('opacity-50');
+                    }
+                });
+            }
+        });
+    </script>
+}

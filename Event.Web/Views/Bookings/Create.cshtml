@@ -1,0 +1,80 @@
+﻿@model Event.Core.ViewModels.BookingViewModel
+
+@{
+    ViewData["Title"] = "Book Event";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <h1>Book Event: @Model.EventTitle</h1>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Event Details</h5>
+                <dl class="row">
+                    <dt class="col-sm-3">Date</dt>
+                    <dd class="col-sm-9">@Model.EventStartDate.ToString("MMM dd, yyyy h:mm tt") - @Model.EventEndDate.ToString("MMM dd, yyyy h:mm tt")</dd>
+
+                    <dt class="col-sm-3">Location</dt>
+                    <dd class="col-sm-9">@Model.EventLocation</dd>
+
+                    <dt class="col-sm-3">Price</dt>
+                    <dd class="col-sm-9">@ViewBag.EventPrice.ToString("C") per ticket</dd>
+
+                    <dt class="col-sm-3">Available Spots</dt>
+                    <dd class="col-sm-9">@ViewBag.AvailableSpots</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>Booking Details</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="EventId" />
+                    <input type="hidden" id="eventPrice" value="@ViewBag.EventPrice" />
+
+                    <div class="form-group mb-3">
+                        <label asp-for="NumberOfTickets" class="control-label">Number of Tickets</label>
+                        <input asp-for="NumberOfTickets" class="form-control" type="number" min="1" max="@ViewBag.AvailableSpots" id="ticketInput" />
+                        <span asp-validation-for="NumberOfTickets" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="control-label">Total Price</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="text" class="form-control" id="totalPrice" readonly value="@ViewBag.EventPrice.ToString("F2")" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="submit" value="Book Now" class="btn btn-primary" />
+                        <a asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function() {
+            // Calculate total price when number of tickets changes
+            $('#ticketInput').on('change', function() {
+                var tickets = $(this).val();
+                var pricePerTicket = parseFloat($('#eventPrice').val());
+                var total = tickets * pricePerTicket;
+                $('#totalPrice').val(total.toFixed(2));
+            });
+        });
+    </script>
+}

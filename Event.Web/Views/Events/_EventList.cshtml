@@ -1,0 +1,19 @@
+﻿@model IEnumerable<Event.Core.ViewModels.EventViewModel>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No events found. Please check back later.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="eventsContainer">
+        @foreach (var item in Model)
+        {
+            <div class="col event-item">
+                <partial name="_EventCard" model="item" />
+            </div>
+        }
+    </div>
+}

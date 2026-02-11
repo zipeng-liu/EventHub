@@ -1,0 +1,32 @@
+﻿@model Event.Core.ViewModels.EventViewModel
+
+<div class="card h-100">
+    <img src="@Model.ImageUrl" class="card-img-top event-card-img" alt="@Model.Title"
+         onerror="this.src='https://via.placeholder.com/400x300?text=Event+Image'">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Title</h5>
+        <p class="card-text text-truncate">@Model.Description</p>
+        <div class="d-flex justify-content-between mb-2">
+            <small class="text-muted">@Model.StartDate.ToString("MMM dd, yyyy")</small>
+            <small class="text-muted">@Model.Price.ToString("C")</small>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-primary">@Model.CategoryName</span>
+                @if (Model.StartDate <= DateTime.Now)
+                {
+                    <span class="badge bg-warning text-dark">Ongoing</span>
+                }
+                else if (Model.AvailableSpots == 0)
+                {
+                    <span class="badge bg-danger">Sold Out</span>
+                }
+                else if (Model.AvailableSpots < 10)
+                {
+                    <span class="badge bg-warning text-dark">@Model.AvailableSpots left</span>
+                }
+            </div>
+            <a asp-controller="Events" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">View</a>
+        </div>
+    </div>
+</div>

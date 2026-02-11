@@ -1,0 +1,62 @@
+html, body {
+    height: 100%;
+}
+
+body {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    body {
+        font-size: 16px;
+    }
+}
+
+/* The key classes below are added to the body in the layout file */
+/* d-flex makes body a flex container */
+/* flex-column arranges children vertically */
+/* min-vh-100 ensures body is at least viewport height */
+
+/* This makes the main content area expand to fill available space */
+.flex-grow-1 {
+    flex-grow: 1;
+}
+
+/* mt-auto pushes the footer to the bottom */
+.mt-auto {
+    margin-top: auto;
+}
+
+/* Custom styles for cards */
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+/* Custom styles for event details */
+.event-details-container {
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+/* Badge styles */
+.badge {
+    padding: 5px 10px;
+    font-weight: 500;
+}
+
+/* Button styles */
+.btn-primary {
+    padding: 8px 20px;
+}
+
+/* Event card image style */
+.event-card-img {
+    height: 200px;
+    object-fit: cover;
+}

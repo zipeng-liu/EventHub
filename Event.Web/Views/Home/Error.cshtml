@@ -1,0 +1,25 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="text-center">
+    <h1 class="display-4 text-danger">Oops!</h1>
+    <h2>An error occurred while processing your request.</h2>
+
+    @if (Model?.ShowRequestId ?? false)
+    {
+        <p>
+            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <div class="alert alert-warning mt-4">
+        <h4>We're sorry for the inconvenience!</h4>
+        <p>Our technical team has been notified of this issue and will work to resolve it as soon as possible.</p>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-primary">Return to Home Page</a>
+    </div>
+</div>

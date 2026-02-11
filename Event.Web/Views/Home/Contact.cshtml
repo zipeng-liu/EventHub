@@ -1,0 +1,71 @@
+﻿@{
+    ViewData["Title"] = "Contact Us";
+}
+
+<div class="container">
+    <h1 class="mb-4">Contact Us</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Send Us a Message</h5>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="form-group mb-3">
+                            <label for="name">Your Name</label>
+                            <input type="text" class="form-control" id="name" placeholder="Enter your name">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="email">Email Address</label>
+                            <input type="email" class="form-control" id="email" placeholder="Enter your email">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="subject">Subject</label>
+                            <input type="text" class="form-control" id="subject" placeholder="Enter subject">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="message">Message</label>
+                            <textarea class="form-control" id="message" rows="5" placeholder="Enter your message"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Contact Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Address:</strong> 123 Event Street, Suite 456, Event City, EC 12345</p>
+                    <p><strong>Phone:</strong> (123) 456-7890</p>
+                    <p><strong>Email:</strong> info@eventapp.com</p>
+                    <p><strong>Hours:</strong> Monday - Friday: 9:00 AM - 6:00 PM</p>
+
+                    <h5 class="mt-4">Follow Us</h5>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="btn btn-outline-primary"><i class="bi bi-facebook"></i> Facebook</a>
+                        <a href="#" class="btn btn-outline-info"><i class="bi bi-twitter"></i> Twitter</a>
+                        <a href="#" class="btn btn-outline-danger"><i class="bi bi-instagram"></i> Instagram</a>
+                        <a href="#" class="btn btn-outline-dark"><i class="bi bi-linkedin"></i> LinkedIn</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Our Location</h5>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Embed a map here (for a real application) -->
+                    <div class="bg-light text-center p-5">
+                        <p class="mb-0">Map Placeholder</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

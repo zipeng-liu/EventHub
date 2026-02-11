@@ -1,0 +1,29 @@
+﻿@model IEnumerable<Event.Core.ViewModels.EventViewModel>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Upcoming Events</h5>
+    </div>
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <p>No upcoming events found.</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var eventItem in Model)
+                {
+                    <a href="/Events/Details/@eventItem.Id" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">@eventItem.Title</h5>
+                            <small>@eventItem.StartDate.ToString("MMM dd")</small>
+                        </div>
+                        <p class="mb-1 text-truncate">@eventItem.Description</p>
+                        <small>@eventItem.Price.ToString("C")</small>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

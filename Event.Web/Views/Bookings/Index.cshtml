@@ -1,0 +1,98 @@
+﻿@model IEnumerable<Event.Core.ViewModels.BookingViewModel>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<h1>My Bookings</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You don't have any bookings yet. <a asp-controller="Events" asp-action="Index">Find an event</a> to book.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Date & Time</th>
+                    <th>Booking Date</th>
+                    <th>Tickets</th>
+                    <th>Total Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="@(item.IsCancelled ? "table-secondary" : (item.EventStartDate < DateTime.Now ? "table-warning" : ""))">
+                        <td>
+                            <a asp-controller="Events" asp-action="Details" asp-route-id="@item.EventId">
+                                @item.EventTitle
+                            </a>
+                        </td>
+                        <td>
+                            @item.EventStartDate.ToString("MMM dd, yyyy h:mm tt")
+                        </td>
+                        <td>
+                            @item.BookingDate.ToString("MMM dd, yyyy")
+                        </td>
+                        <td>
+                            @item.NumberOfTickets
+                        </td>
+                        <td>
+                            @item.TotalPrice.ToString("C")
+                        </td>
+                        <td>
+                            @if (item.IsCancelled)
+                            {
+                                <span class="badge bg-secondary">Cancelled</span>
+                            }
+                            else if (item.EventStartDate < DateTime.Now)
+                            {
+                                <span class="badge bg-warning text-dark">Completed</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
+
+                            @if (!item.IsCancelled && item.EventStartDate > DateTime.Now)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@item.Id" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this booking?');">
+                                        Cancel
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
